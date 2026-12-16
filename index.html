@@ -407,7 +407,7 @@ body.yazdirma #yazdirAlan { display: block; }
  "komisyon": 0.5,
  "calismaNotu": "Pazartesi kapalı",
  "genelNotlar": [],
- "guncelleme": "2026-12-16T08:00:08.713Z",
+ "guncelleme": "2026-12-16T08:28:45.089Z",
  "aylar": [
   {
    "id": "2026-12",
@@ -726,6 +726,13 @@ body.yazdirma #yazdirAlan { display: block; }
      "kaynak": "samba"
     },
     {
+     "tarih": "2026-12-16T10:51:56",
+     "aciklama": "doğan kurye - EFT",
+     "tutar": 5000,
+     "tur": "kredi",
+     "kaynak": "samba"
+    },
+    {
      "tarih": "2026-12-16T10:55:02",
      "aciklama": "maya",
      "tutar": 100,
@@ -985,9 +992,16 @@ body.yazdirma #yazdirAlan { display: block; }
       "trendyol": 3361.27
      },
      "adisyon": 61
+    },
+    {
+     "tarih": "2026-12-16",
+     "nakit": 0,
+     "kredi": 0,
+     "online": {},
+     "adisyon": 1
     }
    ],
-   "sonSenkron": "2026-12-16T08:00:08.713Z"
+   "sonSenkron": "2026-12-16T08:28:45.089Z"
   },
   {
    "id": "2026-11",
@@ -7922,6 +7936,7 @@ body.yazdirma #yazdirAlan { display: block; }
     function odemeTuru(aciklama, bolum) {
         if (bolum === 'kart') return 'kredi';
         const d = trKucuk(aciklama).replace(/defter/g, '');
+        if (/-\s*nakit\s*$/.test(d)) return 'nakit';   // Ensari Client "Harcama Gir": ödeme türü sonda yazar (Senkron.cs ile aynı)
         return /kart|kredi|eft/.test(d) ? 'kredi' : 'nakit';
     }
     // Gidere sayılmaması önerilen kayıtlar (önizlemede değiştirilebilir)
