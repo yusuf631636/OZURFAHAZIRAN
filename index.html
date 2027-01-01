@@ -427,6 +427,27 @@ body.yazdirma #yazdirAlan { display: block; }
 }
 @media print { .biten-ay { display: none !important; } }
 
+/* biten ay karnesi: borç şeridi */
+.biten-ay .bay-borc {
+    margin: 10px auto 0;
+    max-width: 640px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(153, 27, 27, .18);
+    text-align: center;
+    line-height: 1.5;
+}
+.biten-ay.iyi .bay-borc { border-color: rgba(21, 128, 61, .18); }
+.biten-ay .bay-borc-ana { font-size: 14px; color: #3f3f46; }
+.biten-ay .bay-borc-ana b { font-size: 17px; color: #991b1b; margin: 0 2px; }
+.biten-ay .bay-borc-ana i { font-style: normal; font-size: 12px; color: #71717a; }
+@media (max-width: 640px) {
+    .biten-ay .bay-borc { padding: 7px 10px; }
+    .biten-ay .bay-borc-ana { font-size: 13px; }
+    .biten-ay .bay-borc-ana b { font-size: 15px; }
+}
+
     </style>
 </head>
 <body>
@@ -8744,15 +8765,21 @@ body.yazdirma #yazdirAlan { display: block; }
         if (D.ay && !anaIdler.includes(D.ay)) anaIdler.push(D.ay);  // açık olan eski ay da görünsün
         const ana = aylar.filter(a => anaIdler.includes(a.id));
         const diger = aylar.filter(a => !anaIdler.includes(a.id));
-        // "Diğer aylar" düğmesi ay butonlarıyla AYNI sırada durur; basınca altında yıllara göre açılır (alt satıra tek başına düşmez)
-        const digerBtn = diger.length ? `<button class="main-btn diger-btn${D.digerAcik ? ' active' : ''}" data-diger="1">📂 Diğer aylar (${diger.length})</button>` : '';
+        // Kalan aylar tek "Diğer aylar" yığını değil, YIL YIL düğme: biten yıl "📅 2026 yılı", içinde bulunulan
+        // yılın eski ayları "📂 Bu yılın ayları". Basılan yılın ayları altında açılır.
+        const buYil = ayParca(aylar[0].id).yil;
+        const digerYillar = yilListesi(diger);
+        const yilBtn = y => {
+            const n = diger.filter(a => ayParca(a.id).yil === y).length;
+            const ad = y === buYil ? `📂 Bu yılın ayları (${n})` : `📅 ${y} yılı (${n})`;
+            return `<button class="main-btn diger-btn${D.digerAcik === y ? ' active' : ''}" data-diger="${y}">${ad}</button>`;
+        };
+        const digerBtn = digerYillar.map(yilBtn).join('');
         let h = `<div class="main-button-bar">${ana.map(a => btn(a, true)).join('')}${digerBtn}</div>`;
-        if (diger.length && D.digerAcik) {
-            const gruplar = yilListesi(diger).map(y => {
-                const list = diger.filter(a => ayParca(a.id).yil === y);
-                return `<div class="diger-yil"><span class="diger-yil-ad">📅 ${y}</span><div class="diger-ay-grid">${list.map(a => btn(a, false)).join('')}</div></div>`;
-            }).join('');
-            h += `<div class="diger-govde">${gruplar}</div>`;
+        const acikYil = digerYillar.indexOf(D.digerAcik) >= 0 ? D.digerAcik : null;
+        if (acikYil !== null) {
+            const list = diger.filter(a => ayParca(a.id).yil === acikYil);
+            h += `<div class="diger-govde"><div class="diger-yil"><span class="diger-yil-ad">📅 ${acikYil}${acikYil === buYil ? '' : ' yılı'}</span><div class="diger-ay-grid">${list.map(a => btn(a, false)).join('')}</div></div></div>`;
         }
         // Büyük kırmızı BORÇLAR düğmesi: ayların hemen yanında/altında; basınca elektrik + kira + diğer borçlar ekranı açılır
         h += `<button class="borc-btn${D.sekme === 'borclar' ? ' active' : ''}" data-sekme="borclar"><span class="bb-ana">💳 BORÇLAR</span><span class="bb-alt">${D.sekme === 'borclar' ? '✓ açık — elektrik, kira ve diğer borçlar' : 'Mevcut borçlar için bas'}</span></button>`;
@@ -9073,7 +9100,7 @@ body.yazdirma #yazdirAlan { display: block; }
     // Yeni ayın ilk günlerinde, yeni ay seçiliyken, EN ÜSTTE biten ayın tek bakışta karnesi çıkar.
     // Yalnız ayın 1'inde değil ilk BITEN_AY_GUN gününde görünür ki hafta sonu/kapalı güne denk gelince kaçmasın.
     // "Kapat" deyince o ay için bir daha çıkmaz (tarayıcıda hatırlanır; yayınlanan sayfa için de geçerli).
-    const BITEN_AY_GUN = 7;
+    const BITEN_AY_GUN = 4;   // kullanıcı 01.01.2027: "3 veya 4 gün görünsün sonra kalksın"
     function bitenAyKapaliMi(id) {
         try { return localStorage.getItem('ozurfa-bitenay-' + id) === '1'; } catch (e) { return false; }
     }
@@ -9081,6 +9108,17 @@ body.yazdirma #yazdirAlan { display: block; }
         const p = ayParca(id);
         const y = p.ay === 1 ? p.yil - 1 : p.yil, m = p.ay === 1 ? 12 : p.ay - 1;
         return y + '-' + String(m).padStart(2, '0');
+    }
+    // Biten ayın borç özeti — Borçlar sekmesiyle aynı kural (kira ve taksitli elektrik hariç) ki sayılar tutsun
+    function bitenAyBorc(ay) {
+        const tut = b => sayi(b.tutar) || (b.metin && /^[\d.,\s]+(tl|₺)?$/i.test(b.metin.trim()) ? sayi(b.metin.replace(/[^\d,]/g, '').replace(',', '.')) : 0);
+        const topla = a => ((a && a.borclar) || []).reduce((x, b) => x + tut(b), 0);
+        const toplam = topla(ay);
+        const oncekiAy = aylarSirali(D.veri).find(a => a.id < ay.id);
+        const eski = oncekiAy ? topla(oncekiAy) : 0;
+        const adet = (ay.borclar || []).filter(b => tut(b) > 0).length;
+        const kira = kiraHali(ay) === 'gecikti' || kiraHali(ay) === 'kiragunu';
+        return { toplam, eski, karsilastir: !!oncekiAy, adet, kira };
     }
     function bitenAyOzetiHtml(ay) {
         if (D.yazdirModu) return '';
@@ -9112,6 +9150,14 @@ body.yazdirma #yazdirAlan { display: block; }
             : (h.netKar < 0) !== (he.netKar < 0)
                 ? `<span class="bay-ok ${h.netKar < 0 ? 'kotu' : 'iyi'}">${h.netKar < 0 ? 'geçen ay kazanç vardı' : 'geçen ay zarar vardı'}</span>`
                 : okHtml(fark(Math.abs(h.netKar), Math.abs(he.netKar)), h.netKar < 0);
+        const bc = bitenAyBorc(onceki);
+        const borcFark = !bc.karsilastir || (!bc.toplam && !bc.eski) ? ''
+            : bc.toplam > bc.eski ? `<span class="bay-ok kotu">▲ ${paraK(bc.toplam - bc.eski)} ₺ arttı</span>`
+            : bc.toplam < bc.eski ? `<span class="bay-ok iyi">▼ ${paraK(bc.eski - bc.toplam)} ₺ azaldı</span>`
+            : `<span class="bay-ok duz">geçen aydan değişmedi</span>`;
+        const borcHtml = (!bc.toplam && !bc.eski) ? '' : `<div class="bay-borc">
+            <span class="bay-borc-ana">💳 Ödenmeyen borç <b>${paraK(bc.toplam)} ₺</b>${bc.adet ? ` <i>(${bc.adet} kalem)</i>` : ''} ${borcFark}${bc.kira ? ' <span class="bay-ok kotu">kira da ödenmedi</span>' : ''}</span>
+        </div>`;
         const kutu = (etiket, deger, alt) => `<div class="bay-kutu"><span>${etiket}</span><b>${deger}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
 
         return `
@@ -9126,6 +9172,7 @@ body.yazdirma #yazdirAlan { display: block; }
                 ${kutu('Kâr oranı', '%' + h.karOrani.toFixed(1).replace('.', ','), h.calismaGunu + ' gün çalışıldı')}
                 ${kutu('Günlük ortalama', paraK(h.gunlukCiro) + ' ₺', gd.enIyi ? 'en iyi gün ' + gunEtiketi(gd.enIyi) + ' · ' + paraK(gd.enIyi.net) + ' ₺' : '')}
             </div>
+            ${borcHtml}
             ${he ? `<div class="bay-satir">${okHtml(fark(h.net, he.net))} satış &nbsp;·&nbsp; ${okHtml(fark(h.toplamGider, he.toplamGider), true)} gider &nbsp;·&nbsp; önceki ay ${esc(ayAdi(evvelki.id))} ile karşılaştırıldı</div>` : ''}
             <div class="bay-alt">Ayrıntı için yukarıdan <b>${esc(ad)}</b> ayını seçin.</div>
         </div>`;
@@ -9510,8 +9557,8 @@ body.yazdirma #yazdirAlan { display: block; }
             if (ilk) { D.ay = ilk.id; D.sekme = 'ozet'; }
             ciz(); return;
         }
-        if (t.dataset.diger) { D.digerAcik = !D.digerAcik; ciz(); return; }
-        if (t.dataset.ay) { D.ay = t.dataset.ay; D.sekme = 'ozet'; D.digerAcik = false; ciz(); kaydir(); return; }
+        if (t.dataset.diger) { const y = +t.dataset.diger; D.digerAcik = D.digerAcik === y ? null : y; ciz(); return; }
+        if (t.dataset.ay) { D.ay = t.dataset.ay; D.sekme = 'ozet'; D.digerAcik = null; ciz(); kaydir(); return; }
         if (t.dataset.sekme) { D.sekme = t.dataset.sekme; ciz(); kaydir(); }
     }
     function hashOku() {
