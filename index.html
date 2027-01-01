@@ -397,6 +397,36 @@ body.yazdirma #yazdirAlan { display: block; }
     .brand-arac button { font-size: 0.65rem; padding: 6px 12px; }
 }
 
+/* ---- Biten ay karnesi (ayın ilk günlerinde, yeni ayın Özet sekmesinin en üstünde) ---- */
+.biten-ay { position: relative; border-radius: 16px; padding: 14px 16px 12px; margin-bottom: 12px; text-align: center;
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 2px solid #4338ca; }
+.biten-ay.kotu { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #b91c1c; }
+.bay-kapat { position: absolute; top: 8px; right: 10px; width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+             border: 1px solid rgba(0,0,0,0.18); background: rgba(255,255,255,0.75); color: #334155; font-size: 0.8rem; font-weight: 800; line-height: 1; }
+.bay-kapat:hover { background: #fff; color: #0f172a; }
+.bay-ust { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #3730a3; }
+.biten-ay.kotu .bay-ust { color: #7f1d1d; }
+.bay-sonuc { font-weight: 900; font-size: 1.15rem; margin: 4px 0 10px; color: #15803d; }
+.bay-sonuc b { font-family: 'Segoe UI', monospace; font-size: 1.7rem; }
+.biten-ay.kotu .bay-sonuc { color: #b91c1c; }
+.bay-kutular { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bay-kutu { background: rgba(255,255,255,0.72); border: 1px solid rgba(67,56,202,0.22); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.biten-ay.kotu .bay-kutu { border-color: rgba(185,28,28,0.22); }
+.bay-kutu span { display: block; font-size: 0.58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; color: #64748b; }
+.bay-kutu b { display: block; margin-top: 2px; font-family: monospace; font-size: 1rem; font-weight: 900; color: #1e293b; white-space: nowrap; }
+.bay-kutu small { display: block; margin-top: 2px; font-size: 0.6rem; font-weight: 700; color: #64748b; }
+.bay-satir { margin-top: 9px; font-size: 0.68rem; font-weight: 700; color: #475569; }
+.bay-alt { margin-top: 6px; font-size: 0.64rem; font-weight: 600; color: #64748b; }
+.bay-ok { display: inline-block; font-size: 0.66rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+.bay-ok.iyi { background: #dcfce7; color: #15803d; }
+.bay-ok.kotu { background: #fee2e2; color: #b91c1c; }
+.bay-ok.duz { background: #e2e8f0; color: #475569; }
+@media (max-width: 640px) {
+  .bay-kutular { grid-template-columns: repeat(2, 1fr); }
+  .bay-sonuc b { font-size: 1.4rem; }
+}
+@media print { .biten-ay { display: none !important; } }
+
     </style>
 </head>
 <body>
@@ -9039,6 +9069,68 @@ body.yazdirma #yazdirAlan { display: block; }
         const ic = `${alarmlarHtml(ay)}${borclarHtml(ay)}`;
         return ic.trim() ? ic : `<div class="content-card"><div class="card-body"><div class="bos-ay">Bu ay borç / ödenecek kaydı yok.</div></div></div>`;
     }
+    // ---- Biten ay karnesi (kullanıcı 01.01.2027: "biten ayın kısa bir özetini her ayın birinde gösterse")
+    // Yeni ayın ilk günlerinde, yeni ay seçiliyken, EN ÜSTTE biten ayın tek bakışta karnesi çıkar.
+    // Yalnız ayın 1'inde değil ilk BITEN_AY_GUN gününde görünür ki hafta sonu/kapalı güne denk gelince kaçmasın.
+    // "Kapat" deyince o ay için bir daha çıkmaz (tarayıcıda hatırlanır; yayınlanan sayfa için de geçerli).
+    const BITEN_AY_GUN = 7;
+    function bitenAyKapaliMi(id) {
+        try { return localStorage.getItem('ozurfa-bitenay-' + id) === '1'; } catch (e) { return false; }
+    }
+    function bitenAyOnceki(id) {
+        const p = ayParca(id);
+        const y = p.ay === 1 ? p.yil - 1 : p.yil, m = p.ay === 1 ? 12 : p.ay - 1;
+        return y + '-' + String(m).padStart(2, '0');
+    }
+    function bitenAyOzetiHtml(ay) {
+        if (D.yazdirModu) return '';
+        const bugun = new Date(), buAy = yerelTarih(bugun).slice(0, 7);
+        if (ay.id !== buAy) return '';                         // yalnız içinde bulunulan ay seçiliyken
+        if (bugun.getDate() > BITEN_AY_GUN) return '';          // ayın ilk günlerinde
+        const oncekiId = bitenAyOnceki(ay.id);
+        if (bitenAyKapaliMi(oncekiId)) return '';
+        const aylar = aylarSirali(D.veri);
+        const onceki = aylar.find(x => x.id === oncekiId);
+        if (!onceki) return '';
+        const h = hesapla(onceki);
+        if (!h.brut) return '';                                 // biten ayda satış yoksa gösterilecek bir şey yok
+        const ad = ayAdi(oncekiId), yil = ayParca(oncekiId).yil;
+
+        // bir önceki ayla karşılaştırma (varsa)
+        const evvelki = aylar.find(x => x.id === bitenAyOnceki(oncekiId));
+        const he = evvelki ? hesapla(evvelki) : null;
+        const fark = (yeni, eski) => !eski ? null : (yeni - eski) / Math.abs(eski) * 100;
+        const okHtml = (d, ters) => {
+            if (d === null || !isFinite(d) || Math.abs(d) < 0.5) return '<span class="bay-ok duz">≈ aynı</span>';
+            const iyi = ters ? d < 0 : d > 0;
+            return `<span class="bay-ok ${iyi ? 'iyi' : 'kotu'}">${d > 0 ? '▲' : '▼'} %${Math.abs(d).toFixed(0)}</span>`;
+        };
+        const gd = gunlukDurum(onceki);
+        // Kâr karşılaştırması: işaret değiştiyse yüzde anlamsız olur ("geçen ay kâr, bu ay zarar" iken %138 gibi
+        // bir sayı çıkıyordu) — o durumda sayı değil, ne olduğu yazılır.
+        const karOk = !he ? ''
+            : (h.netKar < 0) !== (he.netKar < 0)
+                ? `<span class="bay-ok ${h.netKar < 0 ? 'kotu' : 'iyi'}">${h.netKar < 0 ? 'geçen ay kazanç vardı' : 'geçen ay zarar vardı'}</span>`
+                : okHtml(fark(Math.abs(h.netKar), Math.abs(he.netKar)), h.netKar < 0);
+        const kutu = (etiket, deger, alt) => `<div class="bay-kutu"><span>${etiket}</span><b>${deger}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
+
+        return `
+        <div class="biten-ay ${h.netKar < 0 ? 'kotu' : 'iyi'}" id="bitenAyKart" data-ay="${esc(oncekiId)}">
+            <button type="button" class="bay-kapat" data-is="bitenAyKapat" title="Bu özeti bir daha gösterme">✕</button>
+            <div class="bay-ust">📅 ${esc(ad)} ${yil} bitti — kısa özet</div>
+            <div class="bay-sonuc">${h.netKar < 0 ? '🔴 Zarar' : '🟢 Kazanç'} <b>${paraK(Math.abs(h.netKar))} ₺</b>
+                ${karOk}</div>
+            <div class="bay-kutular">
+                ${kutu('Satış', paraK(h.net) + ' ₺', he ? 'önceki ay ' + paraK(he.net) + ' ₺' : '')}
+                ${kutu('Gider', paraK(h.toplamGider) + ' ₺', he ? 'önceki ay ' + paraK(he.toplamGider) + ' ₺' : '')}
+                ${kutu('Kâr oranı', '%' + h.karOrani.toFixed(1).replace('.', ','), h.calismaGunu + ' gün çalışıldı')}
+                ${kutu('Günlük ortalama', paraK(h.gunlukCiro) + ' ₺', gd.enIyi ? 'en iyi gün ' + gunEtiketi(gd.enIyi) + ' · ' + paraK(gd.enIyi.net) + ' ₺' : '')}
+            </div>
+            ${he ? `<div class="bay-satir">${okHtml(fark(h.net, he.net))} satış &nbsp;·&nbsp; ${okHtml(fark(h.toplamGider, he.toplamGider), true)} gider &nbsp;·&nbsp; önceki ay ${esc(ayAdi(evvelki.id))} ile karşılaştırıldı</div>` : ''}
+            <div class="bay-alt">Ayrıntı için yukarıdan <b>${esc(ad)}</b> ayını seçin.</div>
+        </div>`;
+    }
+
     function ozetHtml(ay, yilAylari) {
         const h = hesapla(ay);
         const ad = ayAdi(ay.id), yil = ayParca(ay.id).yil;
@@ -9066,6 +9158,7 @@ body.yazdirma #yazdirAlan { display: block; }
                     ${ayDevamEdiyor ? `<div class="sonuc-not">⏳ Ay bitmedi: personel ayın tamamı yazılı, ciro ve giderler bugüne kadar. Kâr ay sonunda netleşir.</div>` : ''}
                </div>`;
         return `
+            ${bitenAyOzetiHtml(ay)}
             ${bugunHtml(ay)}
             ${notlarHtml(ay)}
             <div class="content-card">
@@ -9391,6 +9484,14 @@ body.yazdirma #yazdirAlan { display: block; }
         if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70), behavior: 'smooth' });
     }
     function tikla(e) {
+        // biten ay karnesini kapat: o ay için bir daha gösterilmez (data-ay taşıyan kartla karışmasın diye önce bakılır)
+        const bayKapat = e.target.closest('[data-is="bitenAyKapat"]');
+        if (bayKapat && D.kok.contains(bayKapat)) {
+            const kart = bayKapat.closest('#bitenAyKart');
+            try { if (kart) localStorage.setItem('ozurfa-bitenay-' + kart.dataset.ay, '1'); } catch (err) { }
+            if (kart) kart.remove();
+            return;
+        }
         const t = e.target.closest('[data-yil],[data-ay],[data-diger],[data-sekme],[data-islem],[data-tumu],[data-acik-detay],.adisyon-baslik,.kategori-header');
         if (!t || !D.kok.contains(t)) return;
         if (t.dataset.islem) { if (D.secenek.islem) D.secenek.islem(t.dataset.islem); return; }
