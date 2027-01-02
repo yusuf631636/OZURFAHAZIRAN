@@ -184,12 +184,13 @@ tr.bugun-satir td { background: #fff7ed; }
 }
 /* borçlar: kira ayları ve diğer borçlar kart kart (masaüstü 3 sütun, telefon 2), altta toplam */
 .borc-alt-baslik { font-size: 0.72rem; font-weight: 900; color: #9a3412; text-transform: uppercase; letter-spacing: 0.4px; margin: 4px 2px 6px; }
-.borc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.borc-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .borclar-card .borc-item {
-    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0;
     background: white; border: 1px solid #fed7aa; border-radius: 12px; padding: 9px 12px;
 }
-.borclar-card .borc-item .borc-ad { font-size: 0.75rem; font-weight: 700; color: #7c2d12; overflow-wrap: anywhere; }
+.borclar-card .borc-item .borc-ad { flex: 1 1 auto; font-size: 0.75rem; font-weight: 700; color: #7c2d12; overflow-wrap: anywhere; }
+.borclar-card .borc-item .tutar { margin-left: auto; white-space: nowrap; }
 .borclar-card .borc-item .tutar { font-size: 1.05rem; font-weight: 900; color: #c2410c; font-variant-numeric: tabular-nums; }
 .borc-degisim { align-self: flex-start; display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.62rem; font-weight: 800; }
 .borc-degisim.artis { background: #fee2e2; color: #b91c1c; }
@@ -375,7 +376,7 @@ body.yazdirma #yazdirAlan { display: block; }
     .alarm-kutu b { font-size: 0.85rem; }
     .elektrik-alarm.sade h2 small { margin-left: 0; width: 100%; }
     .borclar-card h2 { font-size: 0.85rem; }
-    .borc-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .borc-grid { grid-template-columns: 1fr; gap: 6px; }
     .borclar-card .borc-item { padding: 7px 9px; }
     .borclar-card .borc-item .borc-ad { font-size: 0.68rem; }
     .borclar-card .borc-item .tutar { font-size: 0.9rem; }
@@ -458,7 +459,7 @@ body.yazdirma #yazdirAlan { display: block; }
  "komisyon": 0.5,
  "calismaNotu": "Pazartesi kapalı",
  "genelNotlar": [],
- "guncelleme": "2027-01-01T11:10:08.694Z",
+ "guncelleme": "2027-01-02T07:03:12.496Z",
  "aylar": [
   {
    "id": "2027-01",
@@ -472,13 +473,13 @@ body.yazdirma #yazdirAlan { display: block; }
     "acik": []
    },
    "gelir": {
-    "nakit": 1190,
-    "kredi": 0
+    "nakit": 23705,
+    "kredi": 10920
    },
    "online": {
     "yemeksepeti": 0,
-    "migros": 0,
-    "trendyol": 360,
+    "migros": 325,
+    "trendyol": 7076.51,
     "getir": 0
    },
    "giderler": [
@@ -486,6 +487,34 @@ body.yazdirma #yazdirAlan { display: block; }
      "tarih": "2027-01-01T13:13:07",
      "aciklama": "kömürcü - EFT",
      "tutar": 2750,
+     "tur": "kredi",
+     "kaynak": "samba"
+    },
+    {
+     "tarih": "2027-01-01T14:09:49",
+     "aciklama": "uncu  - Kredi Kartı",
+     "tutar": 20000,
+     "tur": "kredi",
+     "kaynak": "samba"
+    },
+    {
+     "tarih": "2027-01-01T14:30:33",
+     "aciklama": "baharatçi - Kredi Kartı",
+     "tutar": 5000,
+     "tur": "kredi",
+     "kaynak": "samba"
+    },
+    {
+     "tarih": "2027-01-01T16:47:28",
+     "aciklama": "kunefe - Nakit",
+     "tutar": 600,
+     "tur": "nakit",
+     "kaynak": "samba"
+    },
+    {
+     "tarih": "2027-01-02T10:00:31",
+     "aciklama": "kasap musa - Kredi Kartı",
+     "tutar": 20000,
      "tur": "kredi",
      "kaynak": "samba"
     }
@@ -557,7 +586,7 @@ body.yazdirma #yazdirAlan { display: block; }
     {
      "ikon": "🧑‍🍳",
      "ad": "Yusuf Ustanın Dükkandan Alacaği  Kart Kullanımı kalan",
-     "tutar": 124830
+     "tutar": 144830
     },
     {
      "ikon": "🥩",
@@ -583,6 +612,11 @@ body.yazdirma #yazdirAlan { display: block; }
      "ikon": "📦",
      "ad": "Ambalajcı",
      "tutar": 17000
+    },
+    {
+     "ikon": "💸",
+     "ad": "uncu borç kalan",
+     "tutar": 21000
     }
    ],
    "alarmlar": [
@@ -609,15 +643,16 @@ body.yazdirma #yazdirAlan { display: block; }
    "gunluk": [
     {
      "tarih": "2027-01-01",
-     "nakit": 1190,
-     "kredi": 0,
+     "nakit": 23705,
+     "kredi": 10920,
      "online": {
-      "trendyol": 360
+      "migros": 325,
+      "trendyol": 7076.51
      },
-     "adisyon": 9
+     "adisyon": 74
     }
    ],
-   "sonSenkron": "2027-01-01T11:06:27.423Z"
+   "sonSenkron": "2027-01-02T07:03:12.333Z"
   },
   {
    "id": "2026-12",
@@ -1674,7 +1709,7 @@ body.yazdirma #yazdirAlan { display: block; }
      "adisyon": 54
     }
    ],
-   "sonSenkron": "2027-01-01T11:06:27.605Z"
+   "sonSenkron": "2027-01-02T07:03:12.496Z"
   },
   {
    "id": "2026-11",
@@ -8994,7 +9029,9 @@ body.yazdirma #yazdirAlan { display: block; }
         };
         // her borç bir kart (masaüstünde 3, telefonda 2 sütun); altta kira ve elektrik hariç toplam
         let kartlar = '', toplam = 0, oncekiToplam = 0, sayilan = 0;
-        (ay.borclar || []).forEach(b => {
+        // borçlar tek sıra, küçükten büyüğe (kullanıcı 01.01.2027)
+        const siraliBorclar = [...(ay.borclar || [])].sort((a, b) => borcTutari(a) - borcTutari(b));
+        siraliBorclar.forEach(b => {
             // "21.000 TL" gibi yazılmış tutarlar da diğerleriyle aynı biçimde (₺)
             const deger = b.metin ? (borcTutari(b) && !sayi(b.tutar) ? para(borcTutari(b)) + ' ₺' : esc(b.metin)) : (sayi(b.tutar) ? para(b.tutar) + ' ₺' : '');
             if (!deger) return;
@@ -9595,8 +9632,35 @@ body.yazdirma #yazdirAlan { display: block; }
         D.ay = m[1]; D.sekme = sekme;
         return true;
     }
+    // 15:00 kuralı (kullanıcı 01.01.2027): her ayın 1'inde saat 15:00'a kadar girilen giderler
+    // bir önceki aya sayılır. Giderleri tarihlerine göre aylara yeniden dağıtır.
+    // İdempotent (her çağrıda tarihten yeniden kurar) ve veri kaybetmez (hedef ay yoksa bulunduğu ayda kalır).
+    function giderAylariniDuzelt(veri) {
+        if (!veri || !Array.isArray(veri.aylar)) return veri;
+        const aylar = veri.aylar.filter(a => a && a.id);
+        const idSet = new Set(aylar.map(a => a.id));
+        const etkinAy = (tarih) => {
+            const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):/.exec(tarih || '');
+            if (!m) return null;
+            let y = +m[1], mo = +m[2], gun = +m[3], saat = +m[4];
+            if (gun === 1 && saat < 15) { mo--; if (mo === 0) { mo = 12; y--; } }
+            return y + '-' + String(mo).padStart(2, '0');
+        };
+        const yeni = {};
+        aylar.forEach(a => { yeni[a.id] = []; });
+        aylar.forEach(a => {
+            (a.giderler || []).forEach(g => {
+                let hedef = a.id;                        // hedef ay yoksa bulunduğu ayda kal (veri kaybı olmasın)
+                if (g && g.tarih) { const e = etkinAy(g.tarih); if (e && idSet.has(e)) hedef = e; }
+                yeni[hedef].push(g);
+            });
+        });
+        aylar.forEach(a => { a.giderler = yeni[a.id]; });
+        return veri;
+    }
+
     function baslat(kokEl, veri, secenek) {
-        D.kok = kokEl; D.veri = veri || { aylar: [] }; D.secenek = secenek || {};
+        D.kok = kokEl; D.veri = giderAylariniDuzelt(veri || { aylar: [] }); D.secenek = secenek || {};
         hashOku();
         kokEl.addEventListener('click', tikla);
         window.addEventListener('hashchange', () => { if (hashOku()) ciz(); });
@@ -9604,7 +9668,7 @@ body.yazdirma #yazdirAlan { display: block; }
         canliBaslat();
     }
     function guncelle(veri, ayId) {
-        D.veri = veri || { aylar: [] };
+        D.veri = giderAylariniDuzelt(veri || { aylar: [] });
         if (ayId) { D.ay = ayId; D.sekme = 'ozet'; }
         ciz();
     }
@@ -9613,7 +9677,7 @@ body.yazdirma #yazdirAlan { display: block; }
     // kapsam: "2026-09" (o ay), "2026" (o yılın tüm ayları); boşsa en son ay
     function yazdirHtml(veri, kapsam) {
         const onceki = D.veri;
-        D.veri = veri || { aylar: [] };
+        D.veri = giderAylariniDuzelt(veri || { aylar: [] });
         D.yazdirModu = true;
         try {
             const aylar = aylarSirali(D.veri);
@@ -9681,7 +9745,26 @@ body.yazdirma #yazdirAlan { display: block; }
         else kaydet(kaynak());
     }
 
+    // ---- SMS bildirimi (kullanıcı 01.01.2027): masaüstü programı bir ayın rakamlarını SMS'e koymak için bunu çağırır
+    // (kaynak\Sms.cs → /sms-ozet.html, görünmez Edge). Biten ay kartıyla AYNI kurallar: giderler 15:00 kuralıyla
+    // aylara dağıtılır, satış = hesapla().net, gider = toplamGider, borç = bitenAyBorc (kira + taksitli elektrik hariç).
+    function smsOzeti(veri, ayId) {
+        const onceki = D.veri;
+        D.veri = giderAylariniDuzelt(JSON.parse(JSON.stringify(veri || { aylar: [] })));
+        try {
+            const ay = aylarSirali(D.veri).find(a => a.id === ayId);
+            if (!ay) return { ok: false, hata: ayId + ' ayı raporda yok' };
+            const h = hesapla(ay, D.veri), bc = bitenAyBorc(ay);
+            return {
+                ok: true, ay: ayId, ayAdi: ayAdi(ayId), yil: ayParca(ayId).yil,
+                satis: h.net, brut: h.brut, gider: h.toplamGider, kar: h.netKar, karOrani: h.karOrani, calismaGunu: h.calismaGunu,
+                borc: bc.toplam, borcAdet: bc.adet, borcEski: bc.eski, borcKarsilastir: bc.karsilastir, kira: bc.kira
+            };
+        } finally { D.veri = onceki; }
+    }
+
     const OzRapor = {
+        smsOzeti,
         AY_ADLARI, PLATFORMLAR, KATEGORILER, HAFTA_GUNLERI,
         baslat, guncelle, ciz, yazdirHtml, sayfaBaslat,
         secili: () => ({ ay: D.ay, sekme: D.sekme }),
